@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <title>My Scanner App</title>
+    <!-- Load Scanbot SDK -->
+    <script src="node_modules/scanbot-web-sdk/bundle/ScanbotSDK.ui2.min.js"></script>
+</head>
+<body style="margin: 0; padding: 20px; font-family: sans-serif;">
+    <h2>Scanbot Barcode Scanner Demo</h2>
+    <button id="start-scanning">Start scanning</button>
+    <pre id="result" style="margin-top: 20px; background: #f3f3f3; padding: 10px;"></pre>
+
+    <script>
+        async function initScanner() {
+            // Initialize the Scanbot SDK
+            const sdk = await ScanbotSDK.initialize({
+                enginePath: "node_modules/scanbot-web-sdk/bundle/bin/barcode-scanner/"
+            });
+
+            // Set up click handler for scanning
+            document.getElementById("start-scanning").addEventListener("click", async () => {
+                const config = new ScanbotSDK.UI.Config.BarcodeScannerScreenConfiguration();
+                
+                // Restrict scanning to PDF417 barcodes
+                config.scannerConfiguration.barcodeFormats = ["PDF_417"];
+                
+                // Adjust the viewfinder aspect ratio
+                config.viewFinder.aspectRatio.height = 1;
+                config.viewFinder.aspectRatio.width = 3;
+
+                // Start the scanner UI
+                const scanResult = await ScanbotSDK.UI.createBarcodeScanner(config);
+
+                // Display results
+                if (scanResult?.items?.length > 0) {
+                    document.getElementById("result").innerText =
+                        `Barcode type: ${scanResult.items[0].barcode.format}\n` +
+                        `Barcode content: "${scanResult.items[0].barcode.text}"\n`;
+                } else {
+                    document.getElementById("result").innerText = "Scanning aborted by the user";
+                }
+            });
+        }
+
+        // Run initialization
+        initScanner();
+    </script>
+</body>
+</html>
